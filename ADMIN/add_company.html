@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ajouter une entreprise</title>
+  <link rel="stylesheet" href="style.css">
+  <style>form{max-width:480px} label{display:block;margin-top:8px}</style>
+</head>
+<body>
+  <h1>Ajouter une entreprise</h1>
+  <form method="post" action="/ADMIN/add_company.php">
+    <label for="siret_company">SIRET (14 chiffres)</label>
+    <input id="siret_company" name="siret_company" pattern="\d{14}" required>
+
+    <label for="name_company">Nom de l'entreprise</label>
+    <input id="name_company" name="name_company" required>
+
+    <button type="submit">Ajouter</button>
+    <a href="index.php" style="margin-left:12px">Retour</a>
+  </form>
+</body>
+</html>

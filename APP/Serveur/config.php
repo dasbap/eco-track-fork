@@ -2,7 +2,8 @@
 // Charge les variables d'environnement depuis le .env
 $envPath = __DIR__ . '/.env'; 
 
-if (file_exists($envPath)) {
+$envExists = file_exists($envPath);
+if ($envExists) {
     $lines = file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     foreach ($lines as $line) {
         if (strpos(trim($line), '#') === 0) continue;
@@ -15,6 +16,20 @@ $host = getenv('DB_HOST');
 $dbname = getenv('DB_NAME');
 $user = getenv('DB_USER');
 $pass = getenv('DB_PASS');
+
+// Si le fichier .env est absent, utiliser l'utilisateur root sans mot de passe par défaut
+if (!$envExists) {
+    if (!$user) {
+        $user = 'root';
+    }
+    if ($pass === false || $pass === null) {
+        $pass = '';
+    }
+    // Nom de la base par défaut si .env absent
+    if (!$dbname) {
+        $dbname = 'score_carbone_db';
+    }
+}
 
 // Vérifier si le répertoire de logs existe, sinon le créer
 $logDirectory = __DIR__ . '/log';

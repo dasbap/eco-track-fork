@@ -49,4 +49,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         echo "Erreur : " . $e->getMessage();
     }
 }
+header('Location: index.php');
+exit;
 ?>
