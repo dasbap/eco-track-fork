@@ -1,15 +1,15 @@
-create database score_carbone_db;
+create database if not exists score_carbone_db;
 use score_carbone_db;
 
 -- Table des entreprises
-CREATE TABLE Table_company (
+CREATE TABLE if not exists Table_company (
     siret_company CHAR(14),
     name_company VARCHAR(255) NOT NULL,
     PRIMARY KEY (siret_company)
 );
 
 -- Table des utilisateurs
-CREATE TABLE Table_User (
+CREATE TABLE if not exists Table_User (
     id_user INT AUTO_INCREMENT, 
     email_user VARCHAR(60) NOT NULL UNIQUE,
     user_name VARCHAR(15) NOT NULL,
@@ -23,7 +23,7 @@ CREATE TABLE Table_User (
 );
 
 -- Table des scores de carbone
-CREATE TABLE Table_score_carbone (
+CREATE TABLE if not exists Table_score_carbone (
     id_score INT AUTO_INCREMENT, 
     id_user INT NOT NULL,
     score INT NOT NULL,
@@ -35,7 +35,7 @@ CREATE TABLE Table_score_carbone (
 );
 
 -- Table des questions
-CREATE TABLE Table_questions (
+CREATE TABLE if not exists Table_questions (
     id_question INT AUTO_INCREMENT,            
     question_text TEXT NOT NULL,               
     categorie VARCHAR(255),                    
@@ -44,7 +44,7 @@ CREATE TABLE Table_questions (
 );
 
 -- Table des réponses
-CREATE TABLE Table_reponses (
+CREATE TABLE if not exists Table_reponses (
     id_reponse INT AUTO_INCREMENT,              
     id_user INT NOT NULL,                       
     id_question INT NOT NULL,                   

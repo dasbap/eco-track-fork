@@ -1,5 +1,7 @@
 # Ignorer les fichiers de base de données
 company.sql
+DATA/*
+
 # Ignorer les fichiers de configuration sensibles
 .env
 
@@ -24,3 +26,4 @@ node_modules/
 # Fichiers système
 .DS_Store
 Thumbs.db
+
