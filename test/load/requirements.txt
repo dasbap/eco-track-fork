@@ -1,0 +1,7 @@
+# Test Load Requirements
+# ======================
+
+locust>=2.20.0
+python-dotenv>=1.0.0
+gevent>=23.9.0
+greenlet>=3.0.0

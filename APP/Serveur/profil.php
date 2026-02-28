@@ -1,10 +1,11 @@
 <?php
-ini_set('display_errors', 1);
-
 // Démarrer la session si elle n'est pas déjà démarrée
 if (session_status() == PHP_SESSION_NONE) {
     session_start();
 }
+
+ini_set('display_errors', 0);
+error_reporting(E_ALL);
 
 // Inclure la configuration de la base de données
 require_once 'config.php';

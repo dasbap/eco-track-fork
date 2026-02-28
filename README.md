@@ -117,3 +117,115 @@ http://localhost:8000/ADMIN/
 - Sécuriser la configuration en production (`.env`, HTTPS, etc.).
 
 ---
+
+## 🧪 Tests de Charge (Locust)
+
+### Installation
+
+```powershell
+# Depuis la racine du projet
+.\test\load\setup.ps1
+```
+
+### Activation de l'environnement
+
+```powershell
+.\test\load\venv\Scripts\Activate.ps1
+```
+
+### Lancement - Mode UI (Interface Web)
+
+```powershell
+cd test\load
+locust -f locustfile.py
+# Ouvrir http://localhost:8089
+```
+
+### Lancement - Mode Headless (100 utilisateurs)
+
+```powershell
+cd test\load
+locust -f locustfile.py --headless -u 100 -r 10 -t 5m --html reports/report.html
+```
+
+### Configuration
+
+Créer un fichier `test/load/.env` :
+
+```env
+LOCUST_HOST=http://localhost:8000
+TEST_USER_EMAIL=test@entreprise.com
+TEST_USER_PASSWORD=TestPassword123!
+LOCUST_MIN_WAIT=1
+LOCUST_MAX_WAIT=3
+```
+
+### Scripts Utilitaires
+
+```powershell
+# Setup complet
+.\test\load\setup.ps1
+
+# Lancer tests (mode UI)
+.\test\load\run_tests.ps1 -Mode ui
+
+# Lancer tests (headless, 200 users, 10 minutes)
+.\test\load\run_tests.ps1 -Mode headless -Users 200 -Duration 10m
+```
+
+---
+
+## Known Issues
+
+### Endpoints Lents Identifiés
+
+| Endpoint | Temps Moyen | Criticité |
+|----------|-------------|-----------|
+| `/APP/Serveur/formulaire.php` | >500ms | 🔴 Haute |
+| `/APP/Serveur/reqBdd/getclassement.php` | >300ms | 🟡 Moyenne |
+| `/APP/Serveur/reqBdd/getstatentreprise.php` | >250ms | 🟡 Moyenne |
+| `/APP/Serveur/login.php` | >200ms | 🟡 Moyenne |
+
+### Routes Critiques
+
+1. **`/APP/Serveur/formulaire.php`**
+   - Problème: Multiples requêtes SQL par soumission
+   - Impact: Dégradation sous charge (>50 users concurrents)
+   - Solution recommandée: Batch insert, transaction optimisée
+
+2. **`/APP/Serveur/reqBdd/getclassement.php`**
+   - Problème: Requête avec sous-requêtes et window functions
+   - Impact: Temps de réponse variable selon volume données
+   - Solution recommandée: Index sur `date_assigned`, cache Redis
+
+3. **`/APP/Serveur/login.php`**
+   - Problème: Vérification bcrypt coûteuse en CPU
+   - Impact: Limitation naturelle à ~100 login/s
+   - Solution recommandée: Rate limiting, session cache
+
+### Optimisations Recommandées
+
+#### Base de Données
+- [ ] Ajouter index sur `table_score_carbone.date_assigned`
+- [ ] Ajouter index sur `table_score_carbone.id_user`
+- [ ] Implémenter cache Redis pour classements (TTL: 60s)
+- [ ] Optimiser requêtes avec `EXPLAIN ANALYZE`
+
+#### Application
+- [ ] Implémenter pagination sur `/getclassement.php`
+- [ ] Ajouter cache HTTP headers (Cache-Control, ETag)
+- [ ] Compresser réponses JSON (gzip)
+- [ ] Pooling connexions PDO
+
+#### Infrastructure
+- [ ] Configurer OPcache PHP
+- [ ] Activer HTTP/2
+- [ ] CDN pour assets statiques
+- [ ] Load balancer pour scaling horizontal
+
+#### Sécurité sous Charge
+- [ ] Rate limiting par IP (nginx/Apache)
+- [ ] Protection DDoS (fail2ban)
+- [ ] Queue pour soumissions formulaires
+
+---
